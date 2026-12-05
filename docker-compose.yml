@@ -1,0 +1,11 @@
+version: "3.8"
+services:
+  web:
+    image: node:latest
+    ports:
+      - "127.0.0.1:3042:3042"
+    volumes:
+      - .:/usr/src/app
+    working_dir: /usr/src/app
+    command: node server.js
+    restart: unless-stopped
