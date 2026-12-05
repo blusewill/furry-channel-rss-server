@@ -11,46 +11,112 @@ app.get("/", function (req, res) {
 })
 
 app.get("/infurnity.xml", async (req, res) => {
+  try {
+    const rawXml = await telegram_rss("infurnity");
 
-  let result = await telegram_rss("infurnity")
+    // 1. 先將 <title> 與 <description> 的內容包進 CDATA，避免內部特殊字元干擾
+    let safeXml = rawXml.replace(
+      /<(title|description)>([\s\S]*?)<\/\1>/g,
+      (_, tag, content) => {
+        // 若原本已經包過 CDATA 則不重複處理
+        if (content.trim().startsWith("<![CDATA[")) {
+          return `<${tag}>${content}</${tag}>`;
+        }
+        const cdataContent = content.replace(/\]\]>/g, "]]]]><![CDATA[>");
+        return `<${tag}><![CDATA[${cdataContent}]]></${tag}>`;
+      }
+    );
 
-  res.statusCode = 200
+    // 2. 防呆：若其他標籤（例如 <link> 網址參數 ?a=1&b=2）還有未跳脫的孤立 &，統一轉為 &amp;
+    // （排除 CDATA 區塊與合法的 XML 實體如 &amp; &lt; &gt; &quot; &apos; &#123;）
+    safeXml = safeXml.replace(
+      /<!\[CDATA\[[\s\S]*?\]\]>|&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g,
+      (match) => (match === "&" ? "&amp;" : match)
+    );
 
-  res.setHeader('Content-Type', 'application/xml')
-
-  res.setHeader('Access-Control-Allow-Origin', '*')
-
-  res.end(result)
-
-})
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.end(safeXml);
+  } catch (err) {
+    console.error("Failed to generate /utfg.xml:", err);
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.end("Internal Server Error");
+  }
+});
 
 app.get("/furryteaparty.xml", async (req, res) => {
+  try {
+    const rawXml = await telegram_rss("furryteaparty_tw");
 
-  let result = await telegram_rss("furryteaparty_tw")
+    // 1. 先將 <title> 與 <description> 的內容包進 CDATA，避免內部特殊字元干擾
+    let safeXml = rawXml.replace(
+      /<(title|description)>([\s\S]*?)<\/\1>/g,
+      (_, tag, content) => {
+        // 若原本已經包過 CDATA 則不重複處理
+        if (content.trim().startsWith("<![CDATA[")) {
+          return `<${tag}>${content}</${tag}>`;
+        }
+        const cdataContent = content.replace(/\]\]>/g, "]]]]><![CDATA[>");
+        return `<${tag}><![CDATA[${cdataContent}]]></${tag}>`;
+      }
+    );
 
-  res.statusCode = 200
+    // 2. 防呆：若其他標籤（例如 <link> 網址參數 ?a=1&b=2）還有未跳脫的孤立 &，統一轉為 &amp;
+    // （排除 CDATA 區塊與合法的 XML 實體如 &amp; &lt; &gt; &quot; &apos; &#123;）
+    safeXml = safeXml.replace(
+      /<!\[CDATA\[[\s\S]*?\]\]>|&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g,
+      (match) => (match === "&" ? "&amp;" : match)
+    );
 
-  res.setHeader('Content-Type', 'application/xml')
-
-  res.setHeader('Access-Control-Allow-Origin', '*')
-
-  res.end(result)
-
-})
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.end(safeXml);
+  } catch (err) {
+    console.error("Failed to generate /utfg.xml:", err);
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.end("Internal Server Error");
+  }
+});
 
 app.get("/utfg.xml", async (req, res) => {
+  try {
+    const rawXml = await telegram_rss("utfgtw");
 
-  let result = await telegram_rss("utfgtw")
+    // 1. 先將 <title> 與 <description> 的內容包進 CDATA，避免內部特殊字元干擾
+    let safeXml = rawXml.replace(
+      /<(title|description)>([\s\S]*?)<\/\1>/g,
+      (_, tag, content) => {
+        // 若原本已經包過 CDATA 則不重複處理
+        if (content.trim().startsWith("<![CDATA[")) {
+          return `<${tag}>${content}</${tag}>`;
+        }
+        const cdataContent = content.replace(/\]\]>/g, "]]]]><![CDATA[>");
+        return `<${tag}><![CDATA[${cdataContent}]]></${tag}>`;
+      }
+    );
 
-  res.statusCode = 200
+    // 2. 防呆：若其他標籤（例如 <link> 網址參數 ?a=1&b=2）還有未跳脫的孤立 &，統一轉為 &amp;
+    // （排除 CDATA 區塊與合法的 XML 實體如 &amp; &lt; &gt; &quot; &apos; &#123;）
+    safeXml = safeXml.replace(
+      /<!\[CDATA\[[\s\S]*?\]\]>|&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g,
+      (match) => (match === "&" ? "&amp;" : match)
+    );
 
-  res.setHeader('Content-Type', 'application/xml')
-
-  res.setHeader('Access-Control-Allow-Origin', '*')
-
-  res.end(result)
-
-})
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.end(safeXml);
+  } catch (err) {
+    console.error("Failed to generate /utfg.xml:", err);
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.end("Internal Server Error");
+  }
+});
 
 
 app.listen(port, () => {
